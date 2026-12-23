@@ -1,0 +1,29 @@
+# OpenWrt deployment: VLAN devices are configured by netifd.
+[network]
+lan_iface = "pisowifi_vlan13"
+wan_iface = "pisowifi_vlan22"
+portal_ip = "10.0.0.1"
+lan_cidr = "10.0.0.0/19"
+dhcp_leases = "/tmp/dhcp.leases"
+ssh_ports = [22]
+
+[portal]
+listen = "10.0.0.1:80"
+
+[admin]
+listen = "10.0.0.1:8443"
+allow_macs = []
+session_hours = 8
+owner_ssh_from_lan = false
+
+[coin]
+chip = "/dev/gpiochip0"
+line = 12 # Replace with the measured line offset for your coin acceptor.
+active_low = true
+debounce_ms = 5
+coin_gap_ms = 250
+pesos_per_pulse = 1
+insert_window_secs = 60
+
+[storage]
+data_dir = "/var/lib/pisowifi"

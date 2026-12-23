@@ -109,6 +109,8 @@ jobs:
           name: unsigned
           path: |
             dist/pisowifi-armv7.tar.gz
+            dist/pisowifi-openwrt-armv7.tar.gz
+            dist/pisowifi-openwrt-x86_64.tar.gz
             dist/pisowifi-hub-x86_64.tar.gz
             notes/RELEASE_NOTES.md
           retention-days: 1
@@ -161,6 +163,8 @@ jobs:
               --notes-file unsigned/notes/RELEASE_NOTES.md
           }
           sign dist/pisowifi-armv7.tar.gz vendo armv7-unknown-linux-musleabihf
+          sign dist/pisowifi-openwrt-armv7.tar.gz vendo armv7-unknown-linux-musleabihf
+          sign dist/pisowifi-openwrt-x86_64.tar.gz vendo x86_64-unknown-linux-musl
           sign dist/pisowifi-hub-x86_64.tar.gz hub x86_64-unknown-linux-musl
           # What vendos and the hub check: version, notes, and each board's file.
           tool/pisowifi-hub/pisowifi release-channel --key-env PISOWIFI_RELEASE_KEY --expect-public release-key.pub \
@@ -170,9 +174,15 @@ jobs:
         run: |
           tool/pisowifi-hub/pisowifi release-verify --bundle dist/pisowifi-armv7.tar.gz --public-key release-key.pub \
             --kind vendo --target armv7-unknown-linux-musleabihf
+          tool/pisowifi-hub/pisowifi release-verify --bundle dist/pisowifi-openwrt-armv7.tar.gz --public-key release-key.pub \
+            --kind vendo --target armv7-unknown-linux-musleabihf
+          tool/pisowifi-hub/pisowifi release-verify --bundle dist/pisowifi-openwrt-x86_64.tar.gz --public-key release-key.pub \
+            --kind vendo --target x86_64-unknown-linux-musl
           tool/pisowifi-hub/pisowifi release-verify --bundle dist/pisowifi-hub-x86_64.tar.gz --public-key release-key.pub \
             --kind hub --target x86_64-unknown-linux-musl
           (cd dist && sha256sum pisowifi-armv7.tar.gz > pisowifi-armv7.tar.gz.sha256 \
+            && sha256sum pisowifi-openwrt-armv7.tar.gz > pisowifi-openwrt-armv7.tar.gz.sha256 \
+            && sha256sum pisowifi-openwrt-x86_64.tar.gz > pisowifi-openwrt-x86_64.tar.gz.sha256 \
             && sha256sum pisowifi-hub-x86_64.tar.gz > pisowifi-hub-x86_64.tar.gz.sha256)
           cat site/channels/stable.json
 
@@ -232,10 +242,13 @@ jobs:
             echo "Published to https://github.com/cplus2jules/pisowifi-releases/tree/main/v$VERSION"
             echo
             echo "**Vendos** with internet show it in the dashboard (Settings → Update). Without internet, choose \`pisowifi-armv7.tar.gz\` there."
+            echo "**OpenWrt:** use the signed \`pisowifi-openwrt-armv7.tar.gz\` or \`pisowifi-openwrt-x86_64.tar.gz\` asset and follow \`docs/OPENWRT.md\`. These installs update manually, not through dashboard OTA."
             echo "**Hub:** \`sudo pisowifi hub update --install\`."
           } > body.md
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "v$VERSION" --notes-file body.md \
             dist/pisowifi-armv7.tar.gz dist/pisowifi-armv7.tar.gz.sha256 \
+            dist/pisowifi-openwrt-armv7.tar.gz dist/pisowifi-openwrt-armv7.tar.gz.sha256 \
+            dist/pisowifi-openwrt-x86_64.tar.gz dist/pisowifi-openwrt-x86_64.tar.gz.sha256 \
             dist/pisowifi-hub-x86_64.tar.gz dist/pisowifi-hub-x86_64.tar.gz.sha256 \
             site/channels/stable.json site/channels/stable.json.sig

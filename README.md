@@ -1,7 +1,9 @@
 # pisowifi
 
-Open-source, security-first Piso WiFi for an Orange Pi. One static Rust
-binary (about 6 MB) replaces LPB's nginx + PHP + MariaDB stack.
+Open-source, security-first Piso WiFi for an Orange Pi or x86-64 mini PC. One
+static Rust binary (about 6 MB) replaces LPB's nginx + PHP + MariaDB stack.
+The original Armbian path remains supported; a dedicated OpenWrt deployment
+supports a tagged VLAN trunk.
 
 **Switching your vendo over?** Follow the step-by-step guide with
 screenshots: [docs/INSTALL.md](docs/INSTALL.md). It takes about 45 minutes,
@@ -63,6 +65,20 @@ and your old microSD card stays untouched as your way back.
 | `eth1` | USB LAN adapter → outdoor access point, `10.0.0.1/19` |
 | Coin slot | ALLAN universal coin selector → one GPIO line (find it with `coin-probe`) |
 | Board | Orange Pi One (Allwinner H3), Armbian |
+
+## OpenWrt deployment (Orange Pi One and x86-64)
+
+OpenWrt can run Piso WiFi on an Orange Pi One or an x86-64 mini PC, with one
+tagged trunk: **VLAN 22 is the DHCP WAN/upstream; VLAN 13 is the customer
+LAN/hotspot (`10.0.0.1/19`)**. A dedicated external access point or switch
+must put customer devices on VLAN 13; Wi-Fi hardware and x86 GPIO are not
+assumed. The installer configures netifd, dnsmasq, firewall4 and a procd
+service while preserving the original Armbian installation path.
+
+See [docs/OPENWRT.md](docs/OPENWRT.md) for supported images, hardware
+requirements, build, install, upgrade and rollback instructions. This is a
+dedicated-router firewall configuration; do not treat it as a general-purpose
+multi-LAN OpenWrt setup.
 
 ## Security model
 
@@ -276,12 +292,15 @@ don't know the key yet. Give each one the first release over SSH, once
    git push origin v0.2.0
    ```
 
-That's all. Actions → Release shows the progress. GitHub builds the vendo (`pisowifi-armv7.tar.gz`) and hub
-(`pisowifi-hub-x86_64.tar.gz`) bundles, signs them, writes the signed update
-list, and pushes all of it to `pisowifi-releases` as one fresh commit, so that
-repository stays small. You can also start a release from Actions → Release →
-Run workflow (on `main`) and type the notes there. Only you can push tags or
-start workflows, so nothing is released without you.
+That's all. Actions → Release shows the progress. GitHub builds the vendo
+(`pisowifi-armv7.tar.gz`), OpenWrt (`pisowifi-openwrt-armv7.tar.gz` and
+`pisowifi-openwrt-x86_64.tar.gz`) and hub (`pisowifi-hub-x86_64.tar.gz`)
+bundles, signs them, writes the signed update list, and pushes the automatic
+update assets to `pisowifi-releases` as one fresh commit, so that repository
+stays small. OpenWrt assets are attached to this repository's GitHub Release
+for manual installation only. You can also start a release from Actions →
+Release → Run workflow (on `main`) and type the notes there. Only you can push
+tags or start workflows, so nothing is released without you.
 
 ### On a vendo
 
@@ -664,7 +683,7 @@ wallet.
 | `web/fonts/` | The name fonts (Latin subsets of variable fonts) and their licences, `OFL.txt` |
 | `web/wallet/` | Wallet pass images (drawn from `web/shared/icon.svg`) |
 | `testdata/wallet/` | Throwaway keys and certificates for the wallet tests |
-| `deploy/` | install/uninstall scripts, systemd unit, dnsmasq config, sample config |
-| `scripts/build-pi.sh` | Cross-compile and bundle for the Orange Pi (unsigned) |
+| `deploy/` | Armbian and OpenWrt installers, systemd/procd services, network config |
+| `scripts/build-pi.sh` | Cross-compile and bundle for Orange Pi, OpenWrt and hub (unsigned) |
 | `scripts/make-release-key.sh` | One-time setup of the release signing key and the deploy key |
 | `.github/workflows/release.yml` | Builds, signs and publishes a release to `pisowifi-releases` when you push a `v*` tag |
